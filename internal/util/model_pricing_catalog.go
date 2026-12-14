@@ -157,6 +157,14 @@ var basePricing = map[string]ModelPricing{
 	"claude-haiku":  {InputPrice: 1.00, OutputPrice: 5.00},
 
 	// ========== OpenAI GPT-5系列 ==========
+	"gpt-6.3-astra": {
+		InputPrice: 8.00, OutputPrice: 40.00, CacheReadPrice: 0.40, HasCacheReadPrice: true,
+		TokenPricingTiers: []TokenPricingTier{
+			{MaxInputTokens: 272_000, InputPrice: 8.00, OutputPrice: 40.00, CacheReadPrice: 0.40, HasCacheReadPrice: true},
+			{InputPrice: 16.00, OutputPrice: 60.00, CacheReadPrice: 0.80, HasCacheReadPrice: true},
+		},
+		CacheReadCountsTowardTier: true,
+	},
 	"gpt-6.2-astra": {
 		InputPrice: 8.00, OutputPrice: 40.00, CacheReadPrice: 0.40, HasCacheReadPrice: true,
 		TokenPricingTiers: []TokenPricingTier{

@@ -329,6 +329,33 @@ func TestCalculateCost_GPT62TieredPricing(t *testing.T) {
 	}
 }
 
+func TestCalculateCost_GPT63TieredPricing(t *testing.T) {
+	RestoreEmbeddedModelCatalog()
+	t.Cleanup(RestoreEmbeddedModelCatalog)
+
+	testCases := []struct {
+		name         string
+		inputTokens  int
+		outputTokens int
+		cacheRead    int
+		expected     float64
+	}{
+		{name: "base", inputTokens: 100_000, outputTokens: 1_000_000, cacheRead: 100_000, expected: 40.84},
+		{name: "tier boundary", inputTokens: 272_000, outputTokens: 1_000, expected: 2.216},
+		{name: "high context", inputTokens: 273_000, outputTokens: 1_000_000, expected: 64.368},
+		{name: "cache crosses boundary", inputTokens: 100_000, outputTokens: 1_000, cacheRead: 200_000, expected: 1.82},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			cost := CalculateCostDetailed("gpt-6.3-astra", tc.inputTokens, tc.outputTokens, tc.cacheRead, 0, 0)
+			if !floatEquals(cost, tc.expected, 0.000001) {
+				t.Fatalf("cost = %.6f, expected %.6f", cost, tc.expected)
+			}
+		})
+	}
+}
+
 func TestCalculateCost_GPT56CacheWrite(t *testing.T) {
 	cost := CalculateCostDetailed("gpt-5.6-luna", 0, 0, 0, 1000, 0)
 	expected := 1000 * 0.20 * cacheWrite5mMultiplier / 1_000_000
